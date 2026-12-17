@@ -1,4 +1,4 @@
-import type { CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/useCaseData.ts";
 import { FilterSelect } from "../components/FilterSelect.tsx";
 import type { EvidenceFilters, FilterAction } from "./evidenceFilters.ts";
 

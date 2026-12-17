@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { writeStoredHypothesis, type HypothesisDraft } from "../../storage.ts";
 import { formatDate } from "../../utils/format.ts";
-import type { CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/useCaseData.ts";
 
 interface HypothesisFormProps {
   data: CaseData;

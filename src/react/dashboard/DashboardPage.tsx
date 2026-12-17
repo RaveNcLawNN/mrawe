@@ -1,4 +1,4 @@
-import type { CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/useCaseData.ts";
 import { useTimeline } from "../data/useTimeline.ts";
 import { useBookmarks } from "../data/BookmarksContext.tsx";
 import { HowToCard } from "./HowToCard.tsx";

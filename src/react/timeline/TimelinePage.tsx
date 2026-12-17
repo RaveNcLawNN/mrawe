@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router";
 import type { Person } from "../../types.ts";
-import type { CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/useCaseData.ts";
 import { useTimeline } from "../data/useTimeline.ts";
 import { LoadingMessage } from "../components/LoadingMessage.tsx";
 import { ErrorMessage } from "../components/ErrorMessage.tsx";

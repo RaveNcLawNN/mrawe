@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import type { Evidence } from "../../types.ts";
-import type { CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/useCaseData.ts";
 import { EvidenceToolbar } from "./EvidenceToolbar.tsx";
 import { EvidenceCard } from "./EvidenceCard.tsx";
 import { EvidenceDetail } from "./EvidenceDetail.tsx";

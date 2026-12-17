@@ -1,5 +1,5 @@
 import { NavLink } from "react-router";
-import type { CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/useCaseData.ts";
 import { PersonCard } from "./PersonCard.tsx";
 import { LocationCard } from "./LocationCard.tsx";
 import { EmptyMessage } from "../components/EmptyMessage.tsx";

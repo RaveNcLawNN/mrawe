@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Evidence } from "../../types.ts";
 import { formatDate } from "../../utils/format.ts";
-import type { CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/useCaseData.ts";
 
 interface EvidenceDetailProps {
   evidence: Evidence;

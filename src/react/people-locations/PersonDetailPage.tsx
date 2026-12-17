@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router";
-import type { CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/useCaseData.ts";
 import { PersonCard } from "./PersonCard.tsx";
 
 interface PersonDetailPageProps {

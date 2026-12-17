@@ -1,5 +1,5 @@
 import type { HypothesisDraft } from "../../storage.ts";
-import type { CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/useCaseData.ts";
 import { useBookmarks } from "../data/BookmarksContext.tsx";
 import { HypothesisForm } from "./HypothesisForm.tsx";
 

@@ -9,8 +9,7 @@ import {
   writeStoredReviews,
 } from "../../storage.ts";
 import type { Evidence } from "../../types.ts";
-import type { CaseData } from "../data/loadCaseData.ts";
-import { useCaseData } from "../data/useCaseData.ts";
+import { useCaseData, type CaseData } from "../data/useCaseData.ts";
 import { BookmarksProvider } from "../data/BookmarksContext.tsx";
 import { AppLayout } from "./AppLayout.tsx";
 import { NAV_ITEMS } from "./NavBar.tsx";
