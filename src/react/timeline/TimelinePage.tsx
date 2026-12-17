@@ -26,19 +26,28 @@ export function TimelinePage({ data }: TimelinePageProps) {
   const { people } = data;
 
   useEffect(() => {
+    // one controller per run of the effect, i.e. per request
+    const controller = new AbortController();
     async function load() {
       try {
-        setTimeline({ status: "success", data: await loadTimeline(people) });
+        const events = await loadTimeline(people, controller.signal);
+        // replaced by a newer request (or the view closed) while the answer was on its way: ignore it
+        if (controller.signal.aborted) return;
+        setTimeline({ status: "success", data: events });
       } catch (err) {
+        // the abort below makes fetch reject: that is not an error to show
+        if (controller.signal.aborted) return;
         console.error("Failed to load the timeline", err);
         setTimeline({ status: "error" });
       }
     }
     void load();
+    // cleanup: React calls it before the effect runs again (Reload, Try again) and when the view unmounts,
+    // so only the newest request can still set the state
+    return () => controller.abort();
   }, [people, attempt]);
 
-  // An event handler, not the effect, switches back to loading.
-  // Not guarded yet: every request started here still sets the state when it ends, in whatever order they end.
+  // an event handler, not the effect, switches back to loading
   function reload() {
     setTimeline({ status: "loading" });
     setAttempt((n) => n + 1);

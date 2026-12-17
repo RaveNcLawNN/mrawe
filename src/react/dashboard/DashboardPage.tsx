@@ -22,15 +22,21 @@ export function DashboardPage({ data }: DashboardPageProps) {
   const { people } = data;
 
   useEffect(() => {
+    const controller = new AbortController();
     async function load() {
       try {
-        setTimeline({ status: "success", data: await loadTimeline(people) });
+        const events = await loadTimeline(people, controller.signal);
+        if (controller.signal.aborted) return;
+        setTimeline({ status: "success", data: events });
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error("Failed to load the timeline", err);
         setTimeline({ status: "error" });
       }
     }
     void load();
+    // cleanup: the Dashboard closed (or StrictMode's test unmount) before the answer came
+    return () => controller.abort();
   }, [people]);
 
   // derived on every render, never stored

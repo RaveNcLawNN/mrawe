@@ -30,6 +30,7 @@ export async function loadCaseData(): Promise<CaseData> {
 
 // Not part of CaseData: only the Timeline and the Dashboard show it, and each loads it itself,
 // so a slow or failing timeline does not hold up the other views.
-export async function loadTimeline(people: readonly Person[]): Promise<TimelineEvent[]> {
-  return parseTimeline(await fetchJson(dataUrl("timeline")), people);
+// signal: aborting it cancels the request
+export async function loadTimeline(people: readonly Person[], signal?: AbortSignal): Promise<TimelineEvent[]> {
+  return parseTimeline(await fetchJson(dataUrl("timeline"), signal), people);
 }
