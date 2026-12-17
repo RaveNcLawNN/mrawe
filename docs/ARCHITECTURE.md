@@ -90,6 +90,8 @@ TimelinePage ── useTimeline(people) ── useApi(load) ── fetchTimeline
    (UI)               (hooks: state, effect, abort)          (API: URL, validation)
 ```
 
+The whole path of one timeline event, from the JSON file to the screen: `docs/data-flow.md`.
+
 Enforced by ESLint (`eslint.config.js`): `fetch()` and `fetchJson` only in `api/`; components may not import from
 `api/` (they import the `CaseData` type from `data/useCaseData.ts`).
 

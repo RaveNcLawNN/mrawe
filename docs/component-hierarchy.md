@@ -80,7 +80,7 @@ Green: built in Exercise 3. Yellow: shared components (used in more than one pla
   backend (`useCaseData()`, Exercise 6) and kept in React state there. `App` passes what each page needs down as props.
 - **Timeline** (`timeline.json`): since Exercise 6 not part of the case data. `TimelinePage` and `DashboardPage` each
   load it when they are shown (`useTimeline()`), so a slow or failing timeline does not block the other views. See
-  `docs/ARCHITECTURE.md` (layers).
+  `docs/ARCHITECTURE.md` (layers) and `docs/data-flow.md` (one event from the file to the screen).
 - **Bookmarks and notes**: read from `localStorage` when the app starts (the existing `storage.ts`), kept in `App`'s
   state, so the Evidence and Workspace pages see the same values.
 - **Derived values** (counts, review percentage, "5 most recent"): not stored, calculated by the page while rendering.
