@@ -21,6 +21,8 @@ import { EvidencePage } from "../evidence/EvidencePage.tsx";
 import { WorkspacePage } from "../workspace/WorkspacePage.tsx";
 import { NotFoundPage } from "./NotFoundPage.tsx";
 import { DevNetworkPanel } from "../dev/DevNetworkPanel.tsx";
+import { LoadingMessage } from "../components/LoadingMessage.tsx";
+import { ErrorMessage } from "../components/ErrorMessage.tsx";
 
 export function App() {
   // loaded once from the JSON files; null = not loaded yet
@@ -72,14 +74,11 @@ export function App() {
 
   let content;
   if (loadFailed) {
-    content = <p>The case file could not be loaded. Please check your connection and reload the page.</p>;
-  } else if (data === null) {
     content = (
-      <div className="evidence-loading">
-        <div className="spinner"></div>
-        <p>Loading case file&hellip;</p>
-      </div>
+      <ErrorMessage text="The case file could not be loaded. Please check your connection and reload the page." />
     );
+  } else if (data === null) {
+    content = <LoadingMessage text="Loading case file…" />;
   } else {
     // the loaded evidence with the user's review changes applied (derived, not stored)
     const caseData: CaseData = {

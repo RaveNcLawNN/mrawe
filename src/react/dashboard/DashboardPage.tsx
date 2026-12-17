@@ -1,4 +1,7 @@
-import type { CaseData } from "../data/loadCaseData.ts";
+import { useEffect, useState } from "react";
+import type { TimelineEvent } from "../../types.ts";
+import { loadTimeline, type CaseData } from "../data/loadCaseData.ts";
+import type { LoadState } from "../data/loadState.ts";
 import { useBookmarks } from "../data/BookmarksContext.tsx";
 import { HowToCard } from "./HowToCard.tsx";
 import { CaseSummary } from "./CaseSummary.tsx";
@@ -13,12 +16,28 @@ interface DashboardPageProps {
 
 export function DashboardPage({ data }: DashboardPageProps) {
   const { bookmarks } = useBookmarks();
+
+  // the timeline is not part of the case data: loaded here as in the Timeline view (same effect, copied for now)
+  const [timeline, setTimeline] = useState<LoadState<TimelineEvent[]>>({ status: "loading" });
+  const { people } = data;
+
+  useEffect(() => {
+    async function load() {
+      try {
+        setTimeline({ status: "success", data: await loadTimeline(people) });
+      } catch (err) {
+        console.error("Failed to load the timeline", err);
+        setTimeline({ status: "error" });
+      }
+    }
+    void load();
+  }, [people]);
+
   // derived on every render, never stored
   const reviewedCount = data.evidence.filter((ev) => ev.status.toLowerCase() === "reviewed").length;
   const progressPercent = data.evidence.length === 0 ? 0 : Math.round((reviewedCount / data.evidence.length) * 100);
   // slice() copies, so reverse() does not change the data
   const recentEvidence = data.evidence.slice(-5).reverse();
-  const recentTimeline = data.timeline.slice(-5).reverse();
 
   return (
     <section>
@@ -38,7 +57,7 @@ export function DashboardPage({ data }: DashboardPageProps) {
 
       <div className="dashboard-columns">
         <RecentEvidenceList items={recentEvidence} />
-        <RecentTimelineList events={recentTimeline} />
+        <RecentTimelineList timeline={timeline} />
       </div>
     </section>
   );
