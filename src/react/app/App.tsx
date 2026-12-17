@@ -9,7 +9,8 @@ import {
   writeStoredReviews,
 } from "../../storage.ts";
 import type { Evidence } from "../../types.ts";
-import { loadCaseData, type CaseData } from "../data/loadCaseData.ts";
+import type { CaseData } from "../data/loadCaseData.ts";
+import { useCaseData } from "../data/useCaseData.ts";
 import { BookmarksProvider } from "../data/BookmarksContext.tsx";
 import { AppLayout } from "./AppLayout.tsx";
 import { NAV_ITEMS } from "./NavBar.tsx";
@@ -25,11 +26,10 @@ import { LoadingMessage } from "../components/LoadingMessage.tsx";
 import { ErrorMessage } from "../components/ErrorMessage.tsx";
 
 export function App() {
-  // loaded once from the JSON files; null = not loaded yet
-  const [data, setData] = useState<CaseData | null>(null);
+  // loaded once from the backend: loading / error / success, reload() for "Try again"
+  const caseRequest = useCaseData();
   // status / relevance changes by the user, saved in localStorage
   const [reviews, setReviews] = useState(readStoredReviews);
-  const [loadFailed, setLoadFailed] = useState(false);
   // evidence id -> note text
   const [notes, setNotes] = useState(readStoredNotes);
 
@@ -59,28 +59,14 @@ export function App() {
     document.title = `${pageName} – Project ReMotion`;
   }, [pageName]);
 
-  // [] = runs only once, after the first render
-  useEffect(() => {
-    async function load() {
-      try {
-        setData(await loadCaseData());
-      } catch (err) {
-        console.error("Failed to load the case data", err);
-        setLoadFailed(true);
-      }
-    }
-    void load();
-  }, []);
-
   let content;
-  if (loadFailed) {
-    content = (
-      <ErrorMessage text="The case file could not be loaded. Please check your connection and reload the page." />
-    );
-  } else if (data === null) {
+  if (caseRequest.status === "error") {
+    content = <ErrorMessage text="The case file could not be loaded." onRetry={caseRequest.reload} />;
+  } else if (caseRequest.status === "loading") {
     content = <LoadingMessage text="Loading case file…" />;
   } else {
     // the loaded evidence with the user's review changes applied (derived, not stored)
+    const data = caseRequest.data;
     const caseData: CaseData = {
       ...data,
       evidence: data.evidence.map((ev) => ({ ...ev, ...reviews[ev.id] })),

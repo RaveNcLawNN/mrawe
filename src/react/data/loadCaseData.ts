@@ -19,12 +19,13 @@ function dataUrl(name: ResourceName): string {
   return import.meta.env.DEV ? `/api/${name}${devQueryFor(name)}` : `data/${name}.json`;
 }
 
-// people first: evidence resolves its person references against them
-export async function loadCaseData(): Promise<CaseData> {
-  const caseFile = parseCaseFile(await fetchJson(dataUrl("case")));
-  const people = parsePeople(await fetchJson(dataUrl("people")));
-  const locations = parseLocations(await fetchJson(dataUrl("locations")));
-  const evidence = parseEvidence(await fetchJson(dataUrl("evidence")), people);
+// people first: evidence resolves its person references against them.
+// signal: aborting it cancels the request that is running, and the ones after it are not started.
+export async function loadCaseData(signal?: AbortSignal): Promise<CaseData> {
+  const caseFile = parseCaseFile(await fetchJson(dataUrl("case"), signal));
+  const people = parsePeople(await fetchJson(dataUrl("people"), signal));
+  const locations = parseLocations(await fetchJson(dataUrl("locations"), signal));
+  const evidence = parseEvidence(await fetchJson(dataUrl("evidence"), signal), people);
   return { caseFile, evidence, people, locations };
 }
 
