@@ -197,6 +197,19 @@ a:focus-visible {
   border-top-color: var(--color-accent);
 }
 
+/* a view's heading with a button on the right (Timeline: Reload) */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0.5em;
+}
+
+.page-header h2 {
+  margin: 0;
+}
+
 /* Loading, error and empty states of the React app: each looks different, none of them is just "nothing" */
 .state-message {
   border-radius: var(--radius);

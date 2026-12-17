@@ -21,7 +21,7 @@ export function TimelinePage({ data }: TimelinePageProps) {
 
   // not part of the case data: loaded when the Timeline is opened
   const [timeline, setTimeline] = useState<LoadState<TimelineEvent[]>>({ status: "loading" });
-  // "Try again" counts it up, which runs the effect again
+  // "Reload" and "Try again" count it up, which runs the effect again
   const [attempt, setAttempt] = useState(0);
   const { people } = data;
 
@@ -37,8 +37,9 @@ export function TimelinePage({ data }: TimelinePageProps) {
     void load();
   }, [people, attempt]);
 
-  // an event handler, not the effect, switches back to loading
-  function retry() {
+  // An event handler, not the effect, switches back to loading.
+  // Not guarded yet: every request started here still sets the state when it ends, in whatever order they end.
+  function reload() {
     setTimeline({ status: "loading" });
     setAttempt((n) => n + 1);
   }
@@ -61,7 +62,7 @@ export function TimelinePage({ data }: TimelinePageProps) {
   if (timeline.status === "loading") {
     content = <LoadingMessage text="Loading the timeline…" />;
   } else if (timeline.status === "error") {
-    content = <ErrorMessage text="The timeline could not be loaded." onRetry={retry} />;
+    content = <ErrorMessage text="The timeline could not be loaded." onRetry={reload} />;
   } else if (timeline.data.length === 0) {
     content = <EmptyMessage text="No timeline events have been recorded for this case yet." />;
   } else {
@@ -106,7 +107,13 @@ export function TimelinePage({ data }: TimelinePageProps) {
 
   return (
     <section>
-      <h2>Investigation Timeline</h2>
+      <div className="page-header">
+        <h2>Investigation Timeline</h2>
+        {/* also while loading: a request that hangs can be started again */}
+        <button type="button" className="btn btn-secondary btn-small" onClick={reload}>
+          Reload
+        </button>
+      </div>
       {content}
     </section>
   );
