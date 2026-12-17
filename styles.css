@@ -856,3 +856,46 @@ a.tab-btn {
     display: block;
   }
 }
+
+/* Dev backend switches (npm run dev only, see src/react/dev/) */
+.dev-panel {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1000;
+  max-width: 320px;
+  background: #fffbea;
+  border: 1px dashed var(--color-warn);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  box-shadow: var(--shadow);
+}
+
+.dev-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-warn);
+}
+
+.dev-panel-delay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.dev-panel-delay input {
+  width: 90px;
+}
+
+.dev-panel table {
+  border-collapse: collapse;
+  margin-bottom: 6px;
+}
+
+.dev-panel th,
+.dev-panel td {
+  padding: 2px 8px 2px 0;
+  text-align: left;
+}

@@ -3,6 +3,7 @@
 import type { CaseFile, CaseLocation, Evidence, Person, TimelineEvent } from "../../types.ts";
 import { parseCaseFile, parseEvidence, parseLocations, parsePeople, parseTimeline } from "../../validate.ts";
 import { fetchJson } from "../../utils/fetchJson.ts";
+import { devQueryFor, type ResourceName } from "../dev/devNetwork.ts";
 
 export interface CaseData {
   caseFile: CaseFile;
@@ -12,10 +13,10 @@ export interface CaseData {
   timeline: TimelineEvent[];
 }
 
-// dev: from the backend (npm run server), e.g. "/api/evidence";
+// dev: from the backend (npm run server), e.g. "/api/evidence", plus the dev panel's switches ("?delay=2000");
 // the GitHub Pages build has no backend, so the static file, e.g. "data/evidence.json"
-function dataUrl(name: string): string {
-  return import.meta.env.DEV ? `/api/${name}` : `data/${name}.json`;
+function dataUrl(name: ResourceName): string {
+  return import.meta.env.DEV ? `/api/${name}${devQueryFor(name)}` : `data/${name}.json`;
 }
 
 // people first: evidence and timeline resolve their person references against them

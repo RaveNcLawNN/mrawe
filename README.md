@@ -76,6 +76,10 @@ To test slow, failing or empty answers, add to any endpoint:
 
 Example: `http://localhost:3000/api/evidence?delay=2000&fail=1`.
 
+The app sets these switches for its own requests from the **Dev backend** panel in the bottom right corner (only with
+`npm run dev`, not in the build): a delay for all requests, and "Fail" / "Empty" per resource. They apply to the next
+request, are kept in `sessionStorage` (so they survive F5) and are cleared with "Reset" or by closing the tab.
+
 ### Project layout
 
 - `index.html`: the app, loads `src/react/main.tsx` (React; code in `src/react/`, see `docs/ARCHITECTURE.md`)

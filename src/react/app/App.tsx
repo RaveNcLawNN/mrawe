@@ -20,6 +20,7 @@ import { TimelinePage } from "../timeline/TimelinePage.tsx";
 import { EvidencePage } from "../evidence/EvidencePage.tsx";
 import { WorkspacePage } from "../workspace/WorkspacePage.tsx";
 import { NotFoundPage } from "./NotFoundPage.tsx";
+import { DevNetworkPanel } from "../dev/DevNetworkPanel.tsx";
 
 export function App() {
   // loaded once from the JSON files; null = not loaded yet
@@ -123,6 +124,8 @@ export function App() {
   return (
     <BookmarksProvider>
       <AppLayout>{content}</AppLayout>
+      {/* npm run dev only: the build replaces import.meta.env.DEV with false and leaves the panel out */}
+      {import.meta.env.DEV && <DevNetworkPanel />}
     </BookmarksProvider>
   );
 }
