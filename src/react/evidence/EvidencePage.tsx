@@ -5,6 +5,7 @@ import { EvidenceToolbar } from "./EvidenceToolbar.tsx";
 import { EvidenceCard } from "./EvidenceCard.tsx";
 import { EvidenceDetail } from "./EvidenceDetail.tsx";
 import { filterAndSortEvidence, filtersReducer, NO_FILTERS } from "./evidenceFilters.ts";
+import { EmptyMessage } from "../components/EmptyMessage.tsx";
 
 interface EvidencePageProps {
   data: CaseData;
@@ -39,6 +40,16 @@ export function EvidencePage({ data, onUpdateEvidence, notes, onSaveNote }: Evid
   const visibleEvidence = filterAndSortEvidence(data.evidence, filters);
 
   const openEvidence = data.evidence.find((ev) => ev.id === openId);
+
+  // loaded, but the case has no evidence at all: not the same as "no match for the filters" below
+  if (data.evidence.length === 0) {
+    return (
+      <section>
+        <h2>Evidence Catalogue</h2>
+        <EmptyMessage text="No evidence has been recorded for this case yet." />
+      </section>
+    );
+  }
 
   return (
     <section>
