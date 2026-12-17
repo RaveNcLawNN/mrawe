@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
-import type { TimelineEvent } from "../../types.ts";
-import { loadTimeline, type CaseData } from "../data/loadCaseData.ts";
-import type { LoadState } from "../data/loadState.ts";
+import type { CaseData } from "../data/loadCaseData.ts";
+import { useTimeline } from "../data/useTimeline.ts";
 import { useBookmarks } from "../data/BookmarksContext.tsx";
 import { HowToCard } from "./HowToCard.tsx";
 import { CaseSummary } from "./CaseSummary.tsx";
@@ -17,27 +15,8 @@ interface DashboardPageProps {
 export function DashboardPage({ data }: DashboardPageProps) {
   const { bookmarks } = useBookmarks();
 
-  // the timeline is not part of the case data: loaded here as in the Timeline view (same effect, copied for now)
-  const [timeline, setTimeline] = useState<LoadState<TimelineEvent[]>>({ status: "loading" });
-  const { people } = data;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const events = await loadTimeline(people, controller.signal);
-        if (controller.signal.aborted) return;
-        setTimeline({ status: "success", data: events });
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        console.error("Failed to load the timeline", err);
-        setTimeline({ status: "error" });
-      }
-    }
-    void load();
-    // cleanup: the Dashboard closed (or StrictMode's test unmount) before the answer came
-    return () => controller.abort();
-  }, [people]);
+  // the timeline is not part of the case data: loaded here, as in the Timeline view
+  const timeline = useTimeline(data.people);
 
   // derived on every render, never stored
   const reviewedCount = data.evidence.filter((ev) => ev.status.toLowerCase() === "reviewed").length;
@@ -63,7 +42,7 @@ export function DashboardPage({ data }: DashboardPageProps) {
 
       <div className="dashboard-columns">
         <RecentEvidenceList items={recentEvidence} />
-        <RecentTimelineList timeline={timeline} />
+        <RecentTimelineList timeline={timeline} onRetry={timeline.reload} />
       </div>
     </section>
   );
