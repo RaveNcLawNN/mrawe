@@ -68,10 +68,11 @@ to port 3000), so **start both**; without the backend the app shows its "could n
 | `GET /api/locations` | `public/data/locations.json` |
 | `GET /api/timeline`  | `public/data/timeline.json`  |
 
-To test slow or failing requests, add to any endpoint:
+To test slow, failing or empty answers, add to any endpoint:
 
 - `?delay=2000`: answers after 2 seconds
 - `?fail=1`: answers with HTTP 500 instead of the data
+- `?empty=1`: answers with an empty list `[]` (all endpoints except `/api/case`, which is a single object)
 
 Example: `http://localhost:3000/api/evidence?delay=2000&fail=1`.
 

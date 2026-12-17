@@ -7,9 +7,10 @@ const DATA_FOLDER = import.meta.dirname + "/../public/data";
 
 const app = express();
 
-// For testing loading and error states, on every endpoint:
+// For testing loading, error and empty states, on every endpoint:
 //   ?delay=2000  waits 2 seconds before answering
 //   ?fail=1      answers with HTTP 500 instead of the data
+//   ?empty=1     answers with an empty list (list endpoints only, see sendList)
 app.use(async (req, res, next) => {
   const delay = Number(req.query.delay ?? 0);
   if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
@@ -20,12 +21,23 @@ app.use(async (req, res, next) => {
   next();
 });
 
-// one GET endpoint per resource, each sends the unchanged JSON file
+// sends the unchanged JSON file, or [] for ?empty=1: a successful answer that contains nothing
+function sendList(fileName) {
+  return (req, res) => {
+    if (req.query.empty) {
+      res.json([]);
+      return;
+    }
+    res.sendFile(fileName, { root: DATA_FOLDER });
+  };
+}
+
+// one GET endpoint per resource; case.json is one object, not a list, so it has no empty answer
 app.get("/api/case", (req, res) => res.sendFile("case.json", { root: DATA_FOLDER }));
-app.get("/api/evidence", (req, res) => res.sendFile("evidence.json", { root: DATA_FOLDER }));
-app.get("/api/people", (req, res) => res.sendFile("people.json", { root: DATA_FOLDER }));
-app.get("/api/locations", (req, res) => res.sendFile("locations.json", { root: DATA_FOLDER }));
-app.get("/api/timeline", (req, res) => res.sendFile("timeline.json", { root: DATA_FOLDER }));
+app.get("/api/evidence", sendList("evidence.json"));
+app.get("/api/people", sendList("people.json"));
+app.get("/api/locations", sendList("locations.json"));
+app.get("/api/timeline", sendList("timeline.json"));
 
 app.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}/api/evidence`);
