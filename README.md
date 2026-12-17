@@ -84,7 +84,7 @@ request, are kept in `sessionStorage` (so they survive F5) and are cleared with 
 
 - `index.html`: the app, loads `src/react/main.tsx` (React; code in `src/react/`, see `docs/ARCHITECTURE.md`)
 - `vanilla.html`: the previous vanilla version, loads `src/vanilla/main.ts`, kept for comparison only
-- `src/react/`: the React app
+- `src/react/`: the React app; data is loaded in three layers: `api/` (requests), `data/` (hooks), components
 - `src/vanilla/`: the previous vanilla app (legacy, not used by the React app)
 - `src/types.ts`, `src/validate.ts`, `src/storage.ts`, `src/utils/`: shared by both (data model, runtime checks of
   the JSON files, localStorage helpers, formatting)

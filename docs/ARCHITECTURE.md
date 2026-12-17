@@ -25,10 +25,13 @@ shared modules; `src/vanilla/main.ts` reaches only `src/vanilla/` and the same f
 ```
 src/react/
 ├── main.tsx               entry point: mounts <App /> into #root
-├── app/                   the shell: App (data, loading/error, routes, tab title), AppLayout, NavBar,
+├── app/                   the shell: App (case data, loading/error, routes, tab title), AppLayout, NavBar,
 │                          NotFoundPage
-├── data/                  loadCaseData.ts: loads and validates the case files, the CaseData type
-├── components/            UI pieces used by more than one feature: Badge, FilterSelect
+├── api/                   API access: caseApi.ts (fetchCaseData, fetchTimeline, the CaseData type)
+├── data/                  hooks: useApi, useCaseData, useTimeline; the bookmarks (BookmarksContext)
+├── components/            UI pieces used by more than one feature: Badge, FilterSelect, LoadingMessage,
+│                          ErrorMessage, EmptyMessage
+├── dev/                   npm run dev only: DevNetworkPanel and its switches for the dev backend
 ├── dashboard/             DashboardPage + CaseSummary, HowToCard, StatCard, ReviewProgress, Panel,
 │                          RecentEvidenceList, RecentTimelineList
 ├── people-locations/      PeoplePage, PersonDetailPage, PersonCard, LocationCard, BulletList
@@ -38,16 +41,16 @@ src/react/
 ```
 
 One folder per feature (= one view of the app), plus `app/` for what surrounds all views, `components/` for UI pieces
-several features use, and `data/` for the data access every feature depends on. All five views are in
-React now.
+several features use, `api/` and `data/` for loading data (see the layers below), and `dev/` for development tools
+that are not in the build. All five views are in React now.
 
 ## Rule: shared or feature-local?
 
 1. **A component starts in the folder of the feature that needs it.**
 2. **It moves to `components/` only when a second feature actually uses it**, and only if it knows nothing about either
    feature (generic props like `text`, `title`, `items`, `children`).
-3. **Feature folders may import from `components/`, `data/` and `src/` (types, utils), but not from each other.** Only
-   `app/` imports the feature pages, to route to them.
+3. **Feature folders may import from `components/`, `data/` and `src/` (types, utils), but not from each other and not
+   from `api/`.** Only `app/` imports the feature pages, to route to them.
 
 Examples:
 
@@ -71,6 +74,32 @@ Test: "Would it matter if React called this function twice?" If yes, it does not
 
 The `useState(readStoredNotes)` initializers read `localStorage` during the first render. That is a read, done once,
 and a second call gives the same value; a write would not be allowed there.
+
+## Rule: API access, hooks, components
+
+Loading data is split into three layers. Each one only calls the one below it.
+
+| Layer                         | Where                                              | Knows                                                                                                                                                                     | Does not know                  |
+| ----------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| **UI** (components)           | `app/`, `components/`, the feature folders         | how each state looks (`LoadingMessage`, `ErrorMessage`, `EmptyMessage`), what "empty" means for its data, where "Try again" / "Reload" go                                 | `fetch`, URLs, cancellation    |
+| **Application logic** (hooks) | `data/`: `useApi`, `useCaseData`, `useTimeline`    | which request to start and when (mount, `reload()`), the `LoadState` (loading / error / success), aborting the request that is no longer needed                           | URLs, the shape of the answers |
+| **API access**                | `api/caseApi.ts`: `fetchCaseData`, `fetchTimeline` | the URLs (`/api/<name>` + dev switches in development, `data/<name>.json` in the build), the shape of the answers (checked with `validate.ts`), the order of the requests | React, state, what is shown    |
+
+```
+TimelinePage ── useTimeline(people) ── useApi(load) ── fetchTimeline(people, signal) ── fetchJson ── fetch
+   (UI)               (hooks: state, effect, abort)          (API: URL, validation)
+```
+
+Enforced by ESLint (`eslint.config.js`): `fetch()` and `fetchJson` only in `api/`; components may not import from
+`api/` (they import the `CaseData` type from `data/useCaseData.ts`).
+
+If the backend's URLs or the format of its answers changed, only `api/caseApi.ts` would change (plus `validate.ts` and
+`types.ts` for a new shape). Hooks and components stay the same as long as `CaseData` and `TimelineEvent` do.
+
+Is it worth it for five read-only GET requests? Against it: three files to follow one request instead of one effect in
+the page, and for a single fetch in a single component it would be overkill. Here it pays off: the same logic is used
+in three places (App, Dashboard, Timeline), the part that is easy to get wrong (aborting and ignoring stale answers,
+see `useApi`) exists once, and only one place has to know that development and the build use different URLs.
 
 ## Routing (React Router, hash URLs)
 
