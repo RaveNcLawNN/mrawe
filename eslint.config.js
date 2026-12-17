@@ -42,6 +42,37 @@ export default defineConfig([
     extends: [reactHooks.configs.flat.recommended],
   },
   {
+    // layers of the React app (docs/ARCHITECTURE.md): only the API layer talks to the backend
+    files: ["src/react/**/*.{ts,tsx}"],
+    ignores: ["src/react/api/**"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        { name: "fetch", message: "Only src/react/api/ calls fetch(); use a hook from src/react/data/." },
+      ],
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["**/utils/fetchJson*"], message: "Only src/react/api/ fetches." }] },
+      ],
+    },
+  },
+  {
+    // ... and components get their data from the hooks in data/, never from the API layer directly
+    files: ["src/react/**/*.{ts,tsx}"],
+    ignores: ["src/react/api/**", "src/react/data/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["**/utils/fetchJson*"], message: "Only src/react/api/ fetches." },
+            { group: ["**/api/*"], message: "Components use the hooks in src/react/data/, not the API layer." },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // tool configuration files run in Node
     files: ["*.config.js"],
     extends: [js.configs.recommended],
