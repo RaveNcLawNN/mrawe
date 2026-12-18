@@ -33,5 +33,6 @@
 
     "skipLibCheck": true
   },
+  // the browser code; the live Workspace's server runs in Node and has its own settings: server/tsconfig.json
   "include": ["src"]
 }

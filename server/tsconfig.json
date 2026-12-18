@@ -1,0 +1,21 @@
+{
+  // The live Workspace's server (Exercise 7): plain JavaScript, type-checked anyway (npm run typecheck).
+  // Its JSDoc names the message types of src/workspaceProtocol.ts, the file the browser uses too, so a message
+  // that the two sides spell differently is a type error instead of a silent bug.
+  // Separate from ../tsconfig.json because it runs in Node: Node's types, not the browser's (no DOM).
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "module": "NodeNext",
+    "allowJs": true,
+    "checkJs": true,
+    // the JSDoc imports "../src/workspaceProtocol.ts" with its .ts extension, like the browser code does
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true
+  },
+  // server.js (the Exercise 6 API) is not checked
+  "include": ["workspaceSession.js", "workspaceSocket.js"]
+}

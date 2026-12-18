@@ -1,6 +1,8 @@
-// Dev-only backend (Exercise 6): serves the case files read-only under /api.
+// Dev-only backend (Exercises 6 and 7): serves the case files read-only under /api, and the live Workspace
+// (WebSocket) under /ws.
 // Not deployed: GitHub Pages still serves the static files in public/data.
 import express from "express";
+import { startWorkspaceSocket } from "./workspaceSocket.js";
 
 const PORT = 3000;
 const DATA_FOLDER = import.meta.dirname + "/../public/data";
@@ -39,6 +41,10 @@ app.get("/api/people", sendList("people.json"));
 app.get("/api/locations", sendList("locations.json"));
 app.get("/api/timeline", sendList("timeline.json"));
 
-app.listen(PORT, () => {
+const httpServer = app.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}/api/evidence`);
+  console.log(`Live Workspace at ws://localhost:${PORT}/ws`);
 });
+
+// Exercise 7: the live Workspace's WebSocket, on the same server and port as the API
+startWorkspaceSocket(httpServer);
