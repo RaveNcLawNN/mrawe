@@ -80,6 +80,14 @@ The app sets these switches for its own requests from the **Dev backend** panel 
 `npm run dev`, not in the build): a delay for all requests, and "Fail" / "Empty" per resource. They apply to the next
 request, are kept in `sessionStorage` (so they survive F5) and are cleared with "Reset" or by closing the tab.
 
+#### Live Workspace (WebSocket)
+
+The same server also runs the **live Workspace**: a WebSocket at `ws://localhost:3000/ws` (the Vite dev server passes
+`/ws` on, like `/api`). Every open tab gets a display name and sees who else is connected and the shared bookmarks, in
+the **Live session** box of the Workspace. Open `http://localhost:5173/#/workspace` in two tabs to try it. The shared
+state is kept in the server's memory only: restarting the server resets it. Without the backend (GitHub Pages) the box
+says "Disconnected". Details: `docs/live-workspace.md`.
+
 ### Project layout
 
 - `index.html`: the app, loads `src/react/main.tsx` (React; code in `src/react/`, see `docs/ARCHITECTURE.md`)
@@ -88,8 +96,10 @@ request, are kept in `sessionStorage` (so they survive F5) and are cleared with 
 - `src/vanilla/`: the previous vanilla app (legacy, not used by the React app)
 - `src/types.ts`, `src/validate.ts`, `src/storage.ts`, `src/utils/`: shared by both (data model, runtime checks of
   the JSON files, localStorage helpers, formatting)
+- `src/workspaceProtocol.ts`: the live Workspace's message types, shared by the React app and the server
 - `server/`: the dev-only backend (see above)
-- `tsconfig.json`: TypeScript settings (type-checking only, Vite does the compiling)
+- `tsconfig.json`: TypeScript settings (type-checking only, Vite does the compiling); `server/tsconfig.json` for the
+  live Workspace's server code
 - `styles.css`, `assets/logo/`: processed by Vite
 - `public/data/*.json`, `public/assets/people/*.png`: copied as-is and served from the site root,
   because they are loaded by URL at runtime
@@ -103,7 +113,7 @@ request, are kept in `sessionStorage` (so they survive F5) and are cleared with 
 - **Timeline** — chronological view of case events with filtering and links to related evidence.
 - **Investigator workspace** — bookmarked evidence, personal notes, and a hypothesis draft form.
   Workspace data is saved to your browser's local storage and will still be there when you reload
-  the page.
+  the page. With the dev backend, a live session shows who else has the portal open.
 
 ## Browser requirements
 

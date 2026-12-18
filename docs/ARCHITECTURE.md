@@ -14,11 +14,12 @@ src/
 ├── types.ts        ┐
 ├── validate.ts     │ shared by both: no UI, no app state
 ├── storage.ts      │ (domain types, JSON validation, localStorage read/write helpers,
-└── utils/          ┘  fetchJson.ts, format.ts)
+├── utils/          ┘  fetchJson.ts, format.ts)
+└── workspaceProtocol.ts   the live Workspace's message types: shared by the React app and server/ (only types)
 ```
 
-Checked by following the imports from each entry point: `src/react/main.tsx` reaches only `src/react/` and the five
-shared modules; `src/vanilla/main.ts` reaches only `src/vanilla/` and the same five.
+Checked by following the imports from each entry point: `src/react/main.tsx` reaches only `src/react/`, the five
+shared modules and `workspaceProtocol.ts`; `src/vanilla/main.ts` reaches only `src/vanilla/` and the same five.
 
 ## Folder structure of the React version: by feature
 
@@ -27,8 +28,10 @@ src/react/
 ├── main.tsx               entry point: mounts <App /> into #root
 ├── app/                   the shell: App (case data, loading/error, routes, tab title), AppLayout, NavBar,
 │                          NotFoundPage
-├── api/                   API access: caseApi.ts (fetchCaseData, fetchTimeline, the CaseData type)
-├── data/                  hooks: useApi, useCaseData, useTimeline; the bookmarks (BookmarksContext)
+├── api/                   API access: caseApi.ts (fetchCaseData, fetchTimeline, the CaseData type),
+│                          workspaceSocket.ts (openWorkspaceSocket: the live Workspace's WebSocket)
+├── data/                  hooks: useApi, useCaseData, useTimeline; the bookmarks (BookmarksContext);
+│                          the live session (WorkspaceSessionContext: status, names online)
 ├── components/            UI pieces used by more than one feature: Badge, FilterSelect, LoadingMessage,
 │                          ErrorMessage, EmptyMessage
 ├── dev/                   npm run dev only: DevNetworkPanel and its switches for the dev backend
@@ -37,7 +40,7 @@ src/react/
 ├── people-locations/      PeoplePage, PersonDetailPage, PersonCard, LocationCard, BulletList
 ├── timeline/              TimelinePage, TimelineEventCard, TimelineFilters
 ├── evidence/              EvidencePage, EvidenceToolbar, EvidenceCard, EvidenceDetail
-└── workspace/             WorkspacePage, HypothesisForm
+└── workspace/             WorkspacePage, HypothesisForm, LiveSessionPanel
 ```
 
 One folder per feature (= one view of the app), plus `app/` for what surrounds all views, `components/` for UI pieces
@@ -93,8 +96,12 @@ TimelinePage ── useTimeline(people) ── useApi(load) ── fetchTimeline
 The whole path of one timeline event, from the JSON file to the screen: `docs/data-flow.md`. How the states look and why:
 `docs/adr/0002-loading-error-empty-states.md`.
 
-Enforced by ESLint (`eslint.config.js`): `fetch()` and `fetchJson` only in `api/`; components may not import from
-`api/` (they import the `CaseData` type from `data/useCaseData.ts`).
+Enforced by ESLint (`eslint.config.js`): `fetch()`, `fetchJson` and `WebSocket` only in `api/`; components may not
+import from `api/` (they import the `CaseData` type from `data/useCaseData.ts`).
+
+The live Workspace (Exercise 7) uses the same layers for its WebSocket: `api/workspaceSocket.ts` opens it and turns
+JSON into messages, `data/WorkspaceSessionContext.tsx` keeps the connection in an effect and the server's answers in
+state, `workspace/LiveSessionPanel.tsx` shows them. How it works and why: `docs/live-workspace.md`.
 
 If the backend's URLs or the format of its answers changed, only `api/caseApi.ts` would change (plus `validate.ts` and
 `types.ts` for a new shape). Hooks and components stay the same as long as `CaseData` and `TimelineEvent` do.
