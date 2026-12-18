@@ -2,6 +2,7 @@ import type { HypothesisDraft } from "../../storage.ts";
 import type { CaseData } from "../data/useCaseData.ts";
 import { useBookmarks } from "../data/BookmarksContext.tsx";
 import { HypothesisForm } from "./HypothesisForm.tsx";
+import { LiveSessionPanel } from "./LiveSessionPanel.tsx";
 
 interface WorkspacePageProps {
   data: CaseData;
@@ -20,6 +21,8 @@ export function WorkspacePage({ data, notes, hypothesisDraft, onHypothesisDraftC
   return (
     <section>
       <h2>Investigator Workspace</h2>
+
+      <LiveSessionPanel />
 
       <div className="workspace-grid">
         <div className="workspace-col">

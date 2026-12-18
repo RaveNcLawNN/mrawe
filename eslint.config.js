@@ -49,6 +49,10 @@ export default defineConfig([
       "no-restricted-globals": [
         "error",
         { name: "fetch", message: "Only src/react/api/ calls fetch(); use a hook from src/react/data/." },
+        {
+          name: "WebSocket",
+          message: "Only src/react/api/ opens WebSockets; use useWorkspaceSession() from src/react/data/.",
+        },
       ],
       "no-restricted-imports": [
         "error",

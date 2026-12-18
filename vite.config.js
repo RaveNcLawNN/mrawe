@@ -31,6 +31,8 @@ export default defineConfig({
     // the same origin as the page, so no CORS is needed
     proxy: {
       "/api": "http://localhost:3000",
+      // the live Workspace's WebSocket (Exercise 7); ws: true also passes on the upgrade handshake
+      "/ws": { target: "ws://localhost:3000", ws: true },
     },
   },
 });

@@ -11,6 +11,7 @@ import {
 import type { Evidence } from "../../types.ts";
 import { useCaseData, type CaseData } from "../data/useCaseData.ts";
 import { BookmarksProvider } from "../data/BookmarksContext.tsx";
+import { WorkspaceSessionProvider } from "../data/WorkspaceSessionContext.tsx";
 import { AppLayout } from "./AppLayout.tsx";
 import { NAV_ITEMS } from "./NavBar.tsx";
 import { DashboardPage } from "../dashboard/DashboardPage.tsx";
@@ -106,10 +107,13 @@ export function App() {
   }
 
   return (
-    <BookmarksProvider>
-      <AppLayout>{content}</AppLayout>
-      {/* npm run dev only: the build replaces import.meta.env.DEV with false and leaves the panel out */}
-      {import.meta.env.DEV && <DevNetworkPanel />}
-    </BookmarksProvider>
+    // the live connection starts with the app, not only when the Workspace is opened
+    <WorkspaceSessionProvider>
+      <BookmarksProvider>
+        <AppLayout>{content}</AppLayout>
+        {/* npm run dev only: the build replaces import.meta.env.DEV with false and leaves the panel out */}
+        {import.meta.env.DEV && <DevNetworkPanel />}
+      </BookmarksProvider>
+    </WorkspaceSessionProvider>
   );
 }

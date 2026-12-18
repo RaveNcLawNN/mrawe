@@ -843,6 +843,55 @@ a.tab-btn {
   color: var(--color-text-muted);
 }
 
+/* Live session (Workspace, Exercise 7) */
+.live-session {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+
+.live-session p {
+  margin: 0 0 6px 0;
+}
+
+.live-session-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* a coloured dot in the text's colour */
+.live-status::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.live-status-live {
+  color: var(--color-ok);
+}
+
+.live-status-connecting {
+  color: var(--color-text-muted);
+}
+
+.live-status-disconnected {
+  color: var(--color-critical);
+}
+
 .hypothesis-card {
   background: var(--color-panel);
   border: 1px solid var(--color-border);
